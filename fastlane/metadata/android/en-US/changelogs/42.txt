@@ -1,0 +1,2 @@
+- updated dependencies
+- fix wallet stuck in sync on empty block
