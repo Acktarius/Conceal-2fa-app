@@ -36,6 +36,7 @@ import { CronBuddy } from '../services/CronBuddy';
 import { dependencyContainer } from '../services/DependencyContainer';
 import { getGlobalWorkletLogging } from '../services/interfaces/IWorkletLogging';
 import type { BlockchainExplorer, RawDaemon_Transaction } from './blockchain/BlockchainExplorer';
+import { fetchTransactionsForBlocksWithSplit } from './blockchain/fetchTransactionsForBlocksWithSplit';
 import { TransactionData } from './Transaction';
 import { TransactionsExplorer } from './TransactionsExplorer';
 import type { Wallet } from './Wallet';
@@ -601,8 +602,11 @@ class SyncWorkerRN {
         }
       }, FETCH_TIMEOUT_MS);
 
-      this.explorer
-        .getTransactionsForBlocks(startBlock, endBlock, this.wallet.options.checkMinerTx)
+      fetchTransactionsForBlocksWithSplit(
+        (s, e) => this.explorer.getTransactionsForBlocks(s, e, this.wallet.options.checkMinerTx),
+        startBlock,
+        endBlock
+      )
         .then((transactions: RawDaemon_Transaction[]) => {
           if (!settled) {
             settled = true;
@@ -610,7 +614,7 @@ class SyncWorkerRN {
             resolve({ transactions, lastBlock: endBlock });
           }
         })
-        .catch((err) => {
+        .catch(() => {
           if (!settled) {
             settled = true;
             clearTimeout(timeoutId);
