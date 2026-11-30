@@ -28,7 +28,7 @@
       },
       "env": {
         "NODE_ENV": "preview",
-        "APP_VERSION": "1.1.5"
+        "APP_VERSION": "1.1.6"
       }
     },
     "production": {
